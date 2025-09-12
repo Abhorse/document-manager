@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ConfigProvider, theme, Layout, Typography, Button, Space, Input, Card, Row, Col, Checkbox, Empty, Spin, message, Progress } from 'antd';
+import { ConfigProvider, theme, Layout, Typography, Button, Space, Input, Card, Row, Col, Checkbox, Empty, Spin, message, Progress, Tabs } from 'antd';
 import { FolderOpenOutlined, SearchOutlined, FileTextOutlined, PlusOutlined, BulbOutlined, BulbFilled, MenuOutlined, CloseOutlined } from '@ant-design/icons';
 import { useTheme } from './hooks/useTheme';
 import './App.css';
@@ -17,8 +17,9 @@ const App: React.FC = () => {
   const [fileContent, setFileContent] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
-  const [showNested, setShowNested] = useState(true);
+  const [showNested, setShowNested] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activeTab, setActiveTab] = useState('search');
 
   const handleSelectFolder = async () => {
     try {
@@ -113,10 +114,16 @@ const App: React.FC = () => {
     }
   };
 
-  const getFolderName = () => {
-    if (!selectedFolder) return 'No folder selected';
-    return selectedFolder.split(/[\\/]/).pop() || selectedFolder;
+  const handleFolderPathChange = (path: string) => {
+    setSelectedFolder(path);
   };
+
+  const handleFolderPathSubmit = () => {
+    if (selectedFolder.trim()) {
+      loadFiles(selectedFolder.trim());
+    }
+  };
+
 
   return (
     <ConfigProvider
@@ -124,62 +131,130 @@ const App: React.FC = () => {
         algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
       }}
     >
-      <Layout style={{ height: '100vh' }}>
+      <Layout style={{ height: '100vh', width: '100%', overflow: 'hidden' }}>
         <Sider 
           width={250} 
           collapsed={sidebarCollapsed}
-          style={{ background: '#001529' }}
+          style={{ 
+            background: '#001529',
+            position: 'fixed',
+            height: '100vh',
+            left: 0,
+            top: 0,
+            zIndex: 1000,
+            transition: 'width 0.3s ease'
+          }}
           collapsedWidth={0}
           trigger={null}
         >
           <div style={{ padding: '16px', borderBottom: '1px solid #303030' }}>
             <Title level={4} style={{ color: 'white', margin: 0 }}>
-              Document Manager
+              Document Management
             </Title>
           </div>
-          <div style={{ padding: '16px' }}>
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Button 
-                type="primary" 
-                icon={<FolderOpenOutlined />} 
-                onClick={handleSelectFolder}
+          
+          {/* Tab Navigation */}
+          <div style={{ padding: '16px 16px 0 16px' }}>
+            <div style={{ 
+              display: 'flex', 
+              flexDirection: 'column', 
+              gap: '4px',
+              marginBottom: '16px'
+            }}>
+              <Button
+                type={activeTab === 'search' ? 'primary' : 'text'}
+                onClick={() => setActiveTab('search')}
+                style={{ 
+                  color: activeTab === 'search' ? '#fff' : '#fff',
+                  background: activeTab === 'search' ? '#1890ff' : 'transparent',
+                  border: 'none',
+                  textAlign: 'left',
+                  justifyContent: 'flex-start',
+                  height: '40px'
+                }}
                 block
               >
-                Select Folder
+                <SearchOutlined style={{ marginRight: '8px' }} />
+                Search
               </Button>
-              <Checkbox 
-                checked={showNested}
-                onChange={(e) => handleNestedToggle(e.target.checked)}
-                style={{ color: 'white' }}
+              <Button
+                type={activeTab === 'settings' ? 'primary' : 'text'}
+                onClick={() => setActiveTab('settings')}
+                style={{ 
+                  color: activeTab === 'settings' ? '#fff' : '#fff',
+                  background: activeTab === 'settings' ? '#1890ff' : 'transparent',
+                  border: 'none',
+                  textAlign: 'left',
+                  justifyContent: 'flex-start',
+                  height: '40px'
+                }}
+                block
               >
-                Show nested folders
-              </Checkbox>
-            </Space>
+                <BulbOutlined style={{ marginRight: '8px' }} />
+                Settings
+              </Button>
+            </div>
           </div>
+
+          {/* Search Tab Content in Sidebar - Currently empty, can add future features */}
+          {activeTab === 'search' && (
+            <div style={{ padding: '0 16px 16px 16px' }}>
+              {/* Empty for now - can add future search-related features */}
+            </div>
+          )}
         </Sider>
 
-        <Layout>
+        <Layout style={{ 
+          marginLeft: sidebarCollapsed ? 0 : 250, 
+          transition: 'margin-left 0.3s ease',
+          width: sidebarCollapsed ? '100%' : 'calc(100% - 250px)',
+          maxWidth: sidebarCollapsed ? '100%' : 'calc(100% - 250px)',
+          overflow: 'hidden'
+        }}>
           <Header style={{ 
             background: '#fff', 
             padding: '0 16px', 
             display: 'flex', 
             alignItems: 'center', 
             justifyContent: 'space-between',
-            borderBottom: '1px solid #f0f0f0'
+            borderBottom: '1px solid #f0f0f0',
+            height: '64px',
+            lineHeight: '64px'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1 }}>
               <Button
                 type="text"
                 icon={sidebarCollapsed ? <MenuOutlined /> : <CloseOutlined />}
                 onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               />
-              <div>
-                <Text strong>Current Folder: </Text>
-                <Text code>{getFolderName()}</Text>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <Text strong style={{ whiteSpace: 'nowrap' }}>Folder Path:</Text>
+                <Space.Compact style={{ flex: 1, minWidth: 0 }}>
+                  <Input
+                    placeholder="Enter folder path or click search..."
+                    value={selectedFolder}
+                    onChange={(e) => handleFolderPathChange(e.target.value)}
+                    onPressEnter={handleFolderPathSubmit}
+                    style={{ flex: 1 }}
+                  />
+                  <Button
+                    type="primary"
+                    icon={<FolderOpenOutlined />}
+                    onClick={handleSelectFolder}
+                    title="Browse for folder"
+                  />
+                </Space.Compact>
+                <Checkbox 
+                  checked={showNested}
+                  onChange={(e) => handleNestedToggle(e.target.checked)}
+                  style={{ whiteSpace: 'nowrap' }}
+                >
+                  Nested
+                </Checkbox>
               </div>
             </div>
             
-            <Space.Compact style={{ width: '40%' }}>
+            <Space.Compact style={{ width: '300px' }}>
               <Input
                 placeholder="Search files..."
                 value={searchQuery}
@@ -196,43 +271,51 @@ const App: React.FC = () => {
                 Search
               </Button>
             </Space.Compact>
-            
-            <Space>
-              <Button
-                type="text"
-                icon={isDarkMode ? <BulbOutlined /> : <BulbFilled />}
-                onClick={toggleTheme}
-                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              />
-            </Space>
           </Header>
 
-          <Content style={{ padding: '0', background: '#f5f5f5', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
-            <div style={{ padding: '16px', height: '100%' }}>
-              {/* Progress Bar */}
-              {(loading || searching) && (
-                <div style={{ marginBottom: '16px' }}>
-                  <Progress 
-                    percent={100} 
-                    status="active" 
-                    showInfo={false}
-                    strokeColor="#1890ff"
-                  />
-                  <Text type="secondary" style={{ marginLeft: '8px' }}>
-                    {searching ? 'Searching...' : 'Loading files...'}
-                  </Text>
-                </div>
-              )}
+          <Content style={{ 
+            padding: '8px', 
+            background: '#f5f5f5', 
+            height: 'calc(100vh - 64px)', 
+            overflow: 'hidden',
+            width: '100%',
+            maxWidth: '100%'
+          }}>
+            {/* Progress Bar */}
+            {(loading || searching) && (
+              <div style={{ marginBottom: '8px' }}>
+                <Progress 
+                  percent={100} 
+                  status="active" 
+                  showInfo={false}
+                  strokeColor="#1890ff"
+                />
+                <Text type="secondary" style={{ marginLeft: '8px' }}>
+                  {searching ? 'Searching...' : 'Loading files...'}
+                </Text>
+              </div>
+            )}
 
-              <div style={{ display: 'flex', height: 'calc(100% - 40px)', gap: '16px' }}>
+            {/* Tab Content */}
+            {activeTab === 'search' && (
+              <div style={{ 
+                display: 'flex', 
+                height: 'calc(100% - 20px)', 
+                gap: '8px',
+                width: '100%',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                boxSizing: 'border-box'
+              }}>
                 {/* File List Panel */}
                 <div style={{ 
-                  width: sidebarCollapsed ? '100%' : '50%', 
+                  flex: sidebarCollapsed ? '1 1 100%' : '1 1 0',
+                  minWidth: 0,
                   background: '#fff', 
                   borderRadius: '8px', 
-                  padding: '16px', 
+                  padding: '12px', 
                   overflow: 'hidden',
-                  transition: 'width 0.3s ease'
+                  boxSizing: 'border-box'
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                     <Title level={5} style={{ margin: 0 }}>
@@ -249,7 +332,12 @@ const App: React.FC = () => {
                     </Button>
                   </div>
 
-                  <div style={{ height: 'calc(100% - 60px)', overflow: 'auto', overflowX: 'hidden' }}>
+                  <div style={{ 
+                    height: 'calc(100% - 60px)', 
+                    overflow: 'auto', 
+                    overflowX: 'hidden',
+                    width: '100%'
+                  }}>
                     {!selectedFolder ? (
                       <Empty
                         description="Select a folder to view files"
@@ -310,63 +398,116 @@ const App: React.FC = () => {
                   </div>
                 </div>
 
-              {/* File Editor Panel */}
-              {!sidebarCollapsed && (
-                <div style={{ 
-                  width: '50%', 
-                  background: '#fff', 
-                  borderRadius: '8px', 
-                  padding: '16px', 
-                  overflow: 'hidden',
-                  transition: 'width 0.3s ease'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <Space>
-                      <FileTextOutlined />
-                      <Title level={5} style={{ margin: 0 }}>
-                        {selectedFile ? selectedFile.split(/[\\/]/).pop() : 'No file selected'}
-                      </Title>
-                    </Space>
-                    {selectedFile && (
-                      <Button type="primary" icon={<FileTextOutlined />} onClick={handleSaveFile}>
-                        Save
-                      </Button>
-                    )}
-                  </div>
+                {/* File Editor Panel */}
+                {!sidebarCollapsed && (
+                  <div style={{ 
+                    flex: '1 1 0',
+                    minWidth: 0,
+                    background: '#fff', 
+                    borderRadius: '8px', 
+                    padding: '12px', 
+                    overflow: 'hidden',
+                    boxSizing: 'border-box'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                      <Space>
+                        <FileTextOutlined />
+                        <Title level={5} style={{ margin: 0 }}>
+                          {selectedFile ? selectedFile.split(/[\\/]/).pop() : 'No file selected'}
+                        </Title>
+                      </Space>
+                      {selectedFile && (
+                        <Button type="primary" icon={<FileTextOutlined />} onClick={handleSaveFile}>
+                          Save
+                        </Button>
+                      )}
+                    </div>
 
-                  <div style={{ height: 'calc(100% - 60px)' }}>
-                    {!selectedFile ? (
-                      <Empty
-                        description="Select a file to edit"
-                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                      />
-                    ) : (
-                      <TextArea
-                        value={fileContent}
-                        onChange={(e) => setFileContent(e.target.value)}
-                        placeholder="File content will appear here..."
-                        style={{ 
-                          width: '100%', 
-                          height: '100%',
-                          fontFamily: 'Monaco, Menlo, "Ubuntu Mono", monospace',
-                          fontSize: 14,
-                          lineHeight: 1.5,
-                          border: 'none',
-                          boxShadow: 'none',
-                          resize: 'none'
-                        }}
-                      />
-                    )}
+                    <div style={{ height: 'calc(100% - 60px)' }}>
+                      {!selectedFile ? (
+                        <Empty
+                          description="Select a file to edit"
+                          image={Empty.PRESENTED_IMAGE_SIMPLE}
+                        />
+                      ) : (
+                        <TextArea
+                          value={fileContent}
+                          onChange={(e) => setFileContent(e.target.value)}
+                          placeholder="File content will appear here..."
+                          style={{ 
+                            width: '100%', 
+                            height: '100%',
+                            fontFamily: 'Monaco, Menlo, "Ubuntu Mono", monospace',
+                            fontSize: 14,
+                            lineHeight: 1.5,
+                            border: 'none',
+                            boxShadow: 'none',
+                            resize: 'none'
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Settings Tab Content */}
+            {activeTab === 'settings' && (
+              <div style={{ 
+                background: '#fff', 
+                borderRadius: '8px', 
+                padding: '24px',
+                height: 'calc(100% - 20px)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between'
+              }}>
+                <div>
+                  <Title level={3} style={{ marginBottom: '24px' }}>
+                    Settings
+                  </Title>
+                  <div style={{ marginBottom: '16px' }}>
+                    <Text strong>Application Settings</Text>
+                  </div>
+                  <div style={{ marginBottom: '16px' }}>
+                    <Text>Configure your Document Search application preferences.</Text>
                   </div>
                 </div>
-              )}
+                
+                <div style={{ marginTop: 'auto' }}>
+                  <div style={{ 
+                    padding: '16px', 
+                    background: '#f5f5f5', 
+                    borderRadius: '6px',
+                    border: '1px solid #d9d9d9'
+                  }}>
+                    <Text strong style={{ display: 'block', marginBottom: '8px' }}>
+                      Theme
+                    </Text>
+                    <Button
+                      type="text"
+                      icon={isDarkMode ? <BulbOutlined /> : <BulbFilled />}
+                      onClick={toggleTheme}
+                      style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '8px',
+                        padding: '8px 16px',
+                        height: 'auto'
+                      }}
+                    >
+                      {isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                    </Button>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
           </Content>
+          </Layout>
         </Layout>
-      </Layout>
-    </ConfigProvider>
-  );
-};
+      </ConfigProvider>
+    );
+  };
 
 export default App;
