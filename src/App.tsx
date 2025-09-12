@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ConfigProvider, theme, Layout, Typography, Button, Space, Input, Card, Row, Col, Checkbox, Empty, Spin, message, Progress, Tabs } from 'antd';
-import { FolderOpenOutlined, SearchOutlined, FileTextOutlined, PlusOutlined, BulbOutlined, BulbFilled, MenuOutlined, CloseOutlined } from '@ant-design/icons';
+import { FolderOpenOutlined, SearchOutlined, FileTextOutlined, PlusOutlined, BulbOutlined, BulbFilled, MenuOutlined, CloseOutlined, UnorderedListOutlined, AppstoreOutlined, TableOutlined, BorderOutlined } from '@ant-design/icons';
 import { useTheme } from './hooks/useTheme';
 import './App.css';
 
@@ -20,6 +20,7 @@ const App: React.FC = () => {
   const [showNested, setShowNested] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState('search');
+  const [viewMode, setViewMode] = useState<'list' | 'small' | 'medium' | 'large'>('list');
 
   const handleSelectFolder = async () => {
     try {
@@ -121,6 +122,26 @@ const App: React.FC = () => {
   const handleFolderPathSubmit = () => {
     if (selectedFolder.trim()) {
       loadFiles(selectedFolder.trim());
+    }
+  };
+
+  const getIconSize = () => {
+    switch (viewMode) {
+      case 'small': return 16;
+      case 'medium': return 24;
+      case 'large': return 32;
+      case 'list': return 20;
+      default: return 20;
+    }
+  };
+
+  const getCardHeight = () => {
+    switch (viewMode) {
+      case 'small': return '60px';
+      case 'medium': return '80px';
+      case 'large': return '120px';
+      case 'list': return '40px';
+      default: return '40px';
     }
   };
 
@@ -321,15 +342,48 @@ const App: React.FC = () => {
                     <Title level={5} style={{ margin: 0 }}>
                       Files {selectedFolder && `(${files.length})`}
                     </Title>
-                    <Button 
-                      type="primary" 
-                      icon={<PlusOutlined />} 
-                      onClick={handleCreateFile}
-                      disabled={!selectedFolder}
-                      size="small"
-                    >
-                      New File
-                    </Button>
+                    <Space>
+                      {/* View Mode Selector */}
+                      <Space.Compact>
+                        <Button
+                          type={viewMode === 'list' ? 'primary' : 'default'}
+                          icon={<UnorderedListOutlined />}
+                          onClick={() => setViewMode('list')}
+                          size="small"
+                          title="List View"
+                        />
+                        <Button
+                          type={viewMode === 'small' ? 'primary' : 'default'}
+                          icon={<TableOutlined />}
+                          onClick={() => setViewMode('small')}
+                          size="small"
+                          title="Small Icons"
+                        />
+                        <Button
+                          type={viewMode === 'medium' ? 'primary' : 'default'}
+                          icon={<AppstoreOutlined />}
+                          onClick={() => setViewMode('medium')}
+                          size="small"
+                          title="Medium Icons"
+                        />
+                        <Button
+                          type={viewMode === 'large' ? 'primary' : 'default'}
+                          icon={<BorderOutlined />}
+                          onClick={() => setViewMode('large')}
+                          size="small"
+                          title="Large Icons"
+                        />
+                      </Space.Compact>
+                      <Button 
+                        type="primary" 
+                        icon={<PlusOutlined />} 
+                        onClick={handleCreateFile}
+                        disabled={!selectedFolder}
+                        size="small"
+                      >
+                        New File
+                      </Button>
+                    </Space>
                   </div>
 
                   <div style={{ 
@@ -352,16 +406,70 @@ const App: React.FC = () => {
                         description={searchQuery ? "No files found matching your search" : "No files found"}
                         image={Empty.PRESENTED_IMAGE_SIMPLE}
                       />
+                    ) : viewMode === 'list' ? (
+                      // List View
+                      <div style={{ width: '100%' }}>
+                        {files.map((file, index) => (
+                          <div
+                            key={index}
+                            onClick={() => handleFileClick(file)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              padding: '8px 12px',
+                              cursor: 'pointer',
+                              border: selectedFile === file.path ? '2px solid #1890ff' : '1px solid #f0f0f0',
+                              borderRadius: '4px',
+                              marginBottom: '4px',
+                              background: selectedFile === file.path ? '#f6ffed' : '#fff',
+                              height: getCardHeight()
+                            }}
+                          >
+                            <FileTextOutlined 
+                              style={{ 
+                                fontSize: getIconSize(), 
+                                color: '#1890ff', 
+                                marginRight: '12px',
+                                flexShrink: 0
+                              }} 
+                            />
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <Text ellipsis title={file.name} style={{ display: 'block', margin: 0, fontWeight: 500 }}>
+                                {file.name}
+                              </Text>
+                              <div style={{ display: 'flex', gap: '16px', marginTop: '2px' }}>
+                                {file.size && (
+                                  <Text type="secondary" style={{ fontSize: 12 }}>
+                                    {(file.size / 1024).toFixed(1)} KB
+                                  </Text>
+                                )}
+                                {file.matchType && searchQuery && (
+                                  <Text type="secondary" style={{ fontSize: 12, color: '#52c41a' }}>
+                                    {file.matchType === 'both' ? 'Name & Content' : 
+                                     file.matchType === 'name' ? 'Name Match' : 'Content Match'}
+                                  </Text>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     ) : (
+                      // Icon Views (Small, Medium, Large)
                       <Row gutter={[16, 16]}>
                         {files.map((file, index) => (
-                          <Col xs={12} sm={8} md={6} key={index}>
+                          <Col 
+                            xs={viewMode === 'large' ? 12 : viewMode === 'medium' ? 8 : 12} 
+                            sm={viewMode === 'large' ? 8 : viewMode === 'medium' ? 6 : 8} 
+                            md={viewMode === 'large' ? 6 : viewMode === 'medium' ? 4 : 6} 
+                            key={index}
+                          >
                             <Card
                               hoverable
                               size="small"
                               onClick={() => handleFileClick(file)}
                               style={{ 
-                                height: '120px',
+                                height: getCardHeight(),
                                 cursor: 'pointer',
                                 border: selectedFile === file.path ? '2px solid #1890ff' : '1px solid #d9d9d9'
                               }}
@@ -374,16 +482,30 @@ const App: React.FC = () => {
                                 height: '100%', 
                                 justifyContent: 'center' 
                               }}>
-                                <FileTextOutlined style={{ fontSize: 32, color: '#1890ff', marginBottom: '8px' }} />
-                                <Text ellipsis title={file.name} style={{ display: 'block', margin: 0 }}>
+                                <FileTextOutlined 
+                                  style={{ 
+                                    fontSize: getIconSize(), 
+                                    color: '#1890ff', 
+                                    marginBottom: viewMode === 'small' ? '4px' : '8px' 
+                                  }} 
+                                />
+                                <Text 
+                                  ellipsis 
+                                  title={file.name} 
+                                  style={{ 
+                                    display: 'block', 
+                                    margin: 0,
+                                    fontSize: viewMode === 'small' ? 12 : 14
+                                  }}
+                                >
                                   {file.name}
                                 </Text>
-                                {file.size && (
+                                {file.size && viewMode !== 'small' && (
                                   <Text type="secondary" style={{ fontSize: 12, display: 'block', margin: 0 }}>
                                     {(file.size / 1024).toFixed(1)} KB
                                   </Text>
                                 )}
-                                {file.matchType && searchQuery && (
+                                {file.matchType && searchQuery && viewMode !== 'small' && (
                                   <Text type="secondary" style={{ fontSize: 10, display: 'block', margin: 0, color: '#52c41a' }}>
                                     {file.matchType === 'both' ? 'Name & Content' : 
                                      file.matchType === 'name' ? 'Name Match' : 'Content Match'}
