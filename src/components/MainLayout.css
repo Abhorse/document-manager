@@ -1,0 +1,96 @@
+.main-layout {
+  height: 100vh;
+}
+
+.sidebar {
+  background: #001529;
+}
+
+.logo {
+  border-bottom: 1px solid #303030;
+}
+
+.sidebar-menu {
+  border-right: 0;
+}
+
+.header {
+  background: #fff;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.header-left {
+  flex: 0 0 auto;
+  margin-right: 24px;
+}
+
+.header-center {
+  flex: 1;
+  max-width: 600px;
+}
+
+.header-right {
+  flex: 0 0 auto;
+  margin-left: 24px;
+}
+
+.content {
+  background: #f5f5f5;
+  padding: 0;
+  height: calc(100vh - 64px);
+  overflow: hidden;
+}
+
+.content-container {
+  display: flex;
+  height: 100%;
+}
+
+.file-panel {
+  width: 50%;
+  background: #fff;
+  border-right: 1px solid #f0f0f0;
+  overflow: hidden;
+  transition: width 0.3s ease;
+}
+
+.file-panel.collapsed {
+  width: 30%;
+}
+
+.editor-panel {
+  flex: 1;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* Dark theme styles */
+.ant-layout-sider-dark {
+  background: #001529;
+}
+
+.ant-layout-header {
+  background: #fff;
+}
+
+[data-theme='dark'] .header {
+  background: #141414;
+  border-bottom-color: #303030;
+}
+
+[data-theme='dark'] .content {
+  background: #000;
+}
+
+[data-theme='dark'] .file-panel {
+  background: #141414;
+  border-right-color: #303030;
+}
+
+[data-theme='dark'] .editor-panel {
+  background: #141414;
+}
