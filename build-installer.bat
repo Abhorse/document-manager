@@ -79,7 +79,7 @@ echo - File content search with match percentage >> "dist\README.txt"
 echo - Built-in text editor with syntax highlighting >> "dist\README.txt"
 echo - Auto-updater for future updates >> "dist\README.txt"
 echo. >> "dist\README.txt"
-echo For support, contact: aashish.bhorse@thepsi.com >> "dist\README.txt"
+echo For support, contact: aashish3352@gmail.com >> "dist\README.txt"
 
 echo.
 echo ========================================

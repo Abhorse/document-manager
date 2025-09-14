@@ -334,7 +334,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👥 Authors
 
-- **aashish.bhorse** - *Initial work* - [aashish.bhorse@thepsi.com](mailto:aashish.bhorse@thepsi.com)
+- **aashish.bhorse** - *Initial work* - [aashish3352@gmail.com](mailto:aashish3352@gmail.com)
 
 ## 🙏 Acknowledgments
 
@@ -345,7 +345,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Support
 
-For support, email [aashish.bhorse@thepsi.com](mailto:aashish.bhorse@thepsi.com) or create an issue in the repository.
+For support, email [aashish3352@gmail.com](mailto:aashish3352@gmail.com) or create an issue in the repository.
 
 ---
 
