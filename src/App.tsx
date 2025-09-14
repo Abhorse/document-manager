@@ -21,6 +21,9 @@ const App: React.FC = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState('search');
   const [viewMode, setViewMode] = useState<'list' | 'small' | 'medium' | 'large'>('list');
+  const [showPreview, setShowPreview] = useState(false);
+  const [panelWidths, setPanelWidths] = useState({ list: 50, preview: 50 });
+  const [isResizing, setIsResizing] = useState(false);
 
   const handleSelectFolder = async () => {
     try {
@@ -72,6 +75,7 @@ const App: React.FC = () => {
   const handleFileClick = async (file: any) => {
     if (file.type === 'file') {
       setSelectedFile(file.path);
+      setShowPreview(true);
       try {
         const content = await window.electronAPI.readFile(file.path);
         setFileContent(content);
@@ -144,6 +148,44 @@ const App: React.FC = () => {
       default: return '40px';
     }
   };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsResizing(true);
+    e.preventDefault();
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isResizing) return;
+    
+    const container = document.querySelector('.search-container') as HTMLElement;
+    if (!container) return;
+    
+    const containerRect = container.getBoundingClientRect();
+    const mouseX = e.clientX - containerRect.left;
+    const containerWidth = containerRect.width;
+    
+    const newListWidth = (mouseX / containerWidth) * 100;
+    const newPreviewWidth = 100 - newListWidth;
+    
+    if (newListWidth >= 20 && newPreviewWidth >= 20) {
+      setPanelWidths({ list: newListWidth, preview: newPreviewWidth });
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsResizing(false);
+  };
+
+  React.useEffect(() => {
+    if (isResizing) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isResizing]);
 
 
   return (
@@ -319,24 +361,28 @@ const App: React.FC = () => {
 
             {/* Tab Content */}
             {activeTab === 'search' && (
-              <div style={{ 
-                display: 'flex', 
-                height: 'calc(100% - 20px)', 
-                gap: '8px',
-                width: '100%',
-                maxWidth: '100%',
-                overflow: 'hidden',
-                boxSizing: 'border-box'
-              }}>
+              <div 
+                className="search-container"
+                style={{ 
+                  display: 'flex', 
+                  height: 'calc(100% - 20px)', 
+                  gap: showPreview ? '8px' : '0',
+                  width: '100%',
+                  maxWidth: '100%',
+                  overflow: 'hidden',
+                  boxSizing: 'border-box'
+                }}
+              >
                 {/* File List Panel */}
                 <div style={{ 
-                  flex: sidebarCollapsed ? '1 1 100%' : '1 1 0',
+                  width: showPreview ? `${panelWidths.list}%` : '100%',
                   minWidth: 0,
                   background: '#fff', 
                   borderRadius: '8px', 
                   padding: '12px', 
                   overflow: 'hidden',
-                  boxSizing: 'border-box'
+                  boxSizing: 'border-box',
+                  transition: showPreview ? 'none' : 'width 0.3s ease'
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                     <Title level={5} style={{ margin: 0 }}>
@@ -520,10 +566,43 @@ const App: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Resize Handle */}
+                {showPreview && (
+                  <div
+                    style={{
+                      width: '8px',
+                      background: '#f0f0f0',
+                      cursor: 'col-resize',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      position: 'relative',
+                      borderRadius: '4px',
+                      transition: 'background 0.2s ease'
+                    }}
+                    onMouseDown={handleMouseDown}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = '#d9d9d9';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = '#f0f0f0';
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '2px',
+                        height: '40px',
+                        background: '#999',
+                        borderRadius: '1px'
+                      }}
+                    />
+                  </div>
+                )}
+
                 {/* File Editor Panel */}
-                {!sidebarCollapsed && (
+                {showPreview && (
                   <div style={{ 
-                    flex: '1 1 0',
+                    width: `${panelWidths.preview}%`,
                     minWidth: 0,
                     background: '#fff', 
                     borderRadius: '8px', 
@@ -538,11 +617,19 @@ const App: React.FC = () => {
                           {selectedFile ? selectedFile.split(/[\\/]/).pop() : 'No file selected'}
                         </Title>
                       </Space>
-                      {selectedFile && (
-                        <Button type="primary" icon={<FileTextOutlined />} onClick={handleSaveFile}>
-                          Save
-                        </Button>
-                      )}
+                      <Space>
+                        {selectedFile && (
+                          <Button type="primary" icon={<FileTextOutlined />} onClick={handleSaveFile}>
+                            Save
+                          </Button>
+                        )}
+                        <Button 
+                          type="text" 
+                          icon={<CloseOutlined />} 
+                          onClick={() => setShowPreview(false)}
+                          title="Close Preview"
+                        />
+                      </Space>
                     </div>
 
                     <div style={{ height: 'calc(100% - 60px)' }}>
