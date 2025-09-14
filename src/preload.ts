@@ -13,4 +13,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('write-file', filePath, content),
   createFile: (folderPath: string, fileName: string) => 
     ipcRenderer.invoke('create-file', folderPath, fileName),
+  checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
+  getAppVersion: () => ipcRenderer.invoke('get-app-version'),
 });

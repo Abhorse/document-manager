@@ -1874,7 +1874,47 @@ const App: React.FC = () => {
                     <Text strong style={{ color: themeColors.text }}>Application Settings</Text>
                   </div>
                   <div style={{ marginBottom: '16px' }}>
-                    <Text style={{ color: themeColors.textSecondary }}>Configure your Document Search application preferences.</Text>
+                    <Text style={{ color: themeColors.textSecondary }}>Configure your Document Manager application preferences.</Text>
+                  </div>
+                  
+                  {/* Version Information */}
+                  <div style={{ 
+                    background: themeColors.surface, 
+                    border: `1px solid ${themeColors.border}`, 
+                    borderRadius: '8px', 
+                    padding: '16px', 
+                    marginBottom: '16px' 
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <Text strong style={{ color: themeColors.text }}>Version Information</Text>
+                      <Button 
+                        type="primary" 
+                        size="small"
+                        onClick={async () => {
+                          try {
+                            await window.electronAPI.checkForUpdates();
+                            message.info('Checking for updates...');
+                          } catch (error) {
+                            message.error('Failed to check for updates');
+                          }
+                        }}
+                        style={{ 
+                          backgroundColor: themeColors.primary,
+                          borderColor: themeColors.primary
+                        }}
+                      >
+                        Check for Updates
+                      </Button>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{ color: themeColors.textSecondary }}>Current Version:</Text>
+                      <Text style={{ color: themeColors.text, fontFamily: 'monospace' }}>v1.0.0</Text>
+                    </div>
+                    <div style={{ marginTop: '8px' }}>
+                      <Text style={{ color: themeColors.textSecondary, fontSize: '12px' }}>
+                        Document Manager - A powerful desktop application for managing and searching through documents
+                      </Text>
+                    </div>
                   </div>
                 </div>
               </div>

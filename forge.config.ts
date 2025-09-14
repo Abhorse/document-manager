@@ -14,23 +14,43 @@ import { rendererConfig } from './webpack.renderer.config';
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
-    icon: './src/assets/icon.ico',
+    icon: './src/assets/icon.png',
+    name: 'Document Manager',
+    executableName: 'DocumentManager',
+    appBundleId: 'com.documentmanager.app',
+    appCategoryType: 'public.app-category.productivity',
+    appVersion: '1.0.0',
+    buildVersion: '1.0.0',
+    protocols: [
+      {
+        name: 'document-manager',
+        schemes: ['document-manager']
+      }
+    ]
   },
   rebuildConfig: {},
   makers: [
+    new MakerZIP({}, ['win32', 'darwin', 'linux']),
     new MakerSquirrel({
-      iconUrl: './src/assets/icon.ico',
-      setupIcon: './src/assets/icon.ico',
+      name: 'DocumentManager',
+      iconUrl: './src/assets/icon.png',
+      setupIcon: './src/assets/icon.png',
+      setupExe: 'DocumentManagerSetup.exe',
+      setupMsi: 'DocumentManagerSetup.msi',
+      loadingGif: './src/assets/icon.png',
+      noMsi: false,
+      remoteReleases: 'https://github.com/yourusername/document-manager/releases',
+      authors: 'aashish.bhorse',
+      description: 'A powerful desktop application for managing and searching through documents',
     }),
-    new MakerZIP({}, ['darwin']),
     new MakerRpm({
       options: {
-        icon: './src/assets/icon.png',
+        icon: './src/assets/icon.svg',
       },
     }),
     new MakerDeb({
       options: {
-        icon: './src/assets/icon.png',
+        icon: './src/assets/icon.svg',
       },
     }),
   ],
